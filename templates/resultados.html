@@ -1,0 +1,148 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>Avaliador de Acessibilidade Web</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="{% static 'style.css' %}">
+    </head>
+    <body>
+        <header>
+            <nav>
+                <a href="/">Inicio</a>
+                <a href="como-funciona.html">Como funciona</a>
+                <a href="sobre-acessibilidade.html">Sobre acessibilidade</a>
+                <a href="sobre-projeto.html">Sobre o projeto</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="cabecalho-resultados">
+                <p class="subtitulo-secao">
+                    RESULTADOS DA ANALISE
+                </p>
+
+                <h1>Relatório de Acessibilidade</h1>
+
+                <p class="url-analisada">
+                    Página analisada:
+                    <strong>{{ url }}</strong>
+                </p>
+            </section>
+
+            <section class="resumo-resultados">
+                <h2>Resumo da análise</h2>
+
+                <p>
+                    Foram identificados
+                    <strong>{{ resultados|length }}</strong>
+                    problemas pelas verificações automaticas.
+                </p>
+            </section>
+
+            <section class="problemas-resultados">
+                <h2>Problemas encontrados</h2>
+
+                <div class="abas-acessibilidade">
+                    <a href="?categoria=todos" class="aba {% if categoria_atual == 'todos' %}ativa{% endif %}">
+                    Todos
+                    </a>
+
+                    <a href="?categoria=visao" class="aba {% if categoria_atual == 'visao' %}ativa{% endif %}">
+                    Visão
+                    </a>
+
+                    <a href="?categoria=audicao" class="aba {% if categoria_atual == 'audicao' %}ativa{% endif %}">
+                    Audição
+                    </a>
+
+                    <a href="?categoria=motor" class="aba {% if categoria_atual == 'motor' %}ativa{% endif %}">
+                    Motor
+                    </a>
+
+                    <a href="?categoria=cognitiva" class="aba {% if categoria_atual == 'cognitiva' %}ativa{% endif %}">
+                    Cognitiva
+                    </a>
+
+                    <a href="?categoria=fala" class="aba {% if categoria_atual == 'fala' %}ativa{% endif %}">
+                    Fala
+                    </a>
+                </div>
+
+                {% if resultados %}
+                    {% for resultado in resultados %}
+
+                        <article class="card-problema">
+                            
+                            <h3>
+                                {{ resultado.problema }}
+                            </h3>
+                            <p>{{ resultado.descricao }}</p>
+                            <p>
+                                <strong>Critério WCAG:</strong>
+                                {{ resultado.criterio_wcag }}
+                            </p>
+                            <p>
+                                <strong>Nível:</strong>
+                                {{ resultado.nivel }} 
+                            </p>
+                            <p>
+                                <strong>Usuários afetados:</strong>
+                                {{ resultado.afetados }}
+                            </p>
+                            <button class="aba">Saiba mais sobre o critério {{ resultado.criterio_wcag }}</button>
+
+                            <div class="elementos-comparacao">
+                                <div class="card-elemento">
+                                    <h4>Elemento: </h4>
+                                    <pre><code>{{ resultado.elemento }}</code></pre>
+                                </div>
+
+                                <div class="card-elemento">
+                                    <h4>Possível solução</h4>
+                                    <pre><code>{{ resultado.solucao }}</code></pre>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                        <p>
+                            Nenhum problema foi identificado pelas
+                            verificações automaticas realizadas.
+                        </p>
+                {% endif %}
+            </section>
+
+            <section class="limitacoes">
+                <div class="conteudo-limitacoes">
+                    <p class="subtitulo-secao">
+                        SOBRE OS RESULTADOS
+                    </p>
+
+                    <h2> Limitações da avaliação</h2>
+
+                    <p class="descricao-limitacoes">
+                        A análise automatizada identifica apenas parte
+                        das possíveis barreiras de acessibilidade.
+                        Alguns critérios das WCAG exigem avaliação
+                        manual, testes com usuários ou tecnologias
+                        assistivas.
+                    </p>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            <p>© 2026 Validador de Acessibilidade - Protótipo acadêmico</p>
+        </footer>
+
+    </body>
+</html>
