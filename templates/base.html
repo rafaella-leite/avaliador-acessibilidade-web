@@ -1,0 +1,86 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block titulo %}Avaliador de Acessibilidade Web{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="{% static 'style.css' %}">
+    </head>
+    <body>
+
+        <a href="#conteudo-principal" class="pular-conteudo">
+            Pular para o conteúdo
+        </a>
+
+        <div class="layout-sistema">
+
+            <aside class="menu-lateral">
+                <div class="espaco-superior-menu"></div>
+
+                <nav class="navegacao-lateral" aria-label="Navegação principal">
+                    <p class="titulo-menu">MENU PRINCIPAL</p>
+
+                    <a href="{% url 'home' %}"
+                    class="item-menu {% block menu_inicio %}{% endblock %}">
+                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                        <span>Início</span>
+                    </a>
+
+                    <a href="{#}"
+                    class="item-menu">
+                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                        <span>Como funciona</span>
+                    </a>
+
+                    <a href="{% url 'sobre_acessibilidade' %}" class="item-menu">
+                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                        <span>Sobre acessibilidade</span>
+                    </a>
+
+                    <a href="{#}"
+                    class="item-menu">
+                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                        <span>Sobre o projeto</span>
+                    </a>                    
+                </nav>
+
+                <div class="rodape-menu">
+                    <div class="selo-menu" aria-hidden="true">WCAG</div>
+                    <p>Diretrizes de acessibilidade</p>
+                    <small>Protótipo acadêmico</small>
+                </div>
+            </aside>
+
+            <div class="area-sistema">
+
+                <header class="barra-superior">
+                    <div class="informacoes-pagina">
+                        <p class="caminho-pagina">Avaliador de Acessibilidade Web</p>
+                        <h1>{% block titulo_pagina %}Início{% endblock %}</h1>
+                    </div>
+
+                    <div class="status-superior">
+                        <span class="status-indicador"></span>
+                        <span>Ambiente acadêmico</span>
+                    </div>
+                </header>
+
+                <main id="conteudo-principal" class="conteudo-principal">
+                    {% block conteudo %}{% endblock %}
+                </main>
+
+                <footer class="rodape-principal">
+                    <p>© 2026 Validador de Acessibilidade - Protótipo acadêmico</p>
+                </footer>
+
+            </div>
+        </div>
+    </body>
+</html>

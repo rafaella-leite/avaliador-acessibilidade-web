@@ -1,148 +1,342 @@
-{% load static %}
+{% extends 'base.html' %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <title>Avaliador de Acessibilidade Web</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block titulo %}Relatório | AcessoLab{% endblock %}
+{% block titulo_pagina %}Relatório da página{% endblock %}
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% block conteudo %}
 
-        <link rel="stylesheet" href="{% static 'style.css' %}">
-    </head>
-    <body>
-        <header>
-            <nav>
-                <a href="/">Inicio</a>
-                <a href="como-funciona.html">Como funciona</a>
-                <a href="sobre-acessibilidade.html">Sobre acessibilidade</a>
-                <a href="sobre-projeto.html">Sobre o projeto</a>
-            </nav>
-        </header>
+<section class="relatorio-cabecalho">
+    <div>
+        <span class="etiqueta-secao">DIAGNÓSTICO / WCAG</span>
+        <h2>Relatório de acessibilidade</h2>
+        <p class="url-analisada">{{ url }}</p>
+    </div>
+</section>
 
-        <main>
-            <section class="cabecalho-resultados">
-                <p class="subtitulo-secao">
-                    RESULTADOS DA ANALISE
-                </p>
+<section class="aviso-relatorio">
+    Avaliação automatizada parcial baseada nas verificações disponíveis.
+    A ausência de falhas detectadas não significa conformidade com as WCAG.
+    A navegação, o conteúdo e as tecnologias assistivas também exigem
+    avaliação humana.
+</section>
 
-                <h1>Relatório de Acessibilidade</h1>
+<div class="resumo-contagem">
+    <strong>{{ resultados|length }}</strong>
+    <span>problemas identificados nesta análise</span>
+</div>
 
-                <p class="url-analisada">
-                    Página analisada:
-                    <strong>{{ url }}</strong>
-                </p>
-            </section>
+<nav class="abas-relatorio" aria-label="Visualizações do relatório">
+    <button type="button"
+            class="aba-relatorio ativa"
+            data-aba="problemas"
+            aria-selected="true">
+        Problemas encontrados
+    </button>
 
-            <section class="resumo-resultados">
-                <h2>Resumo da análise</h2>
+    <button type="button"
+            class="aba-relatorio"
+            data-aba="mapa"
+            aria-selected="false">
+        Mapa visual e telas
+    </button>
+</nav>
 
-                <p>
-                    Foram identificados
-                    <strong>{{ resultados|length }}</strong>
-                    problemas pelas verificações automaticas.
-                </p>
-            </section>
 
-            <section class="problemas-resultados">
-                <h2>Problemas encontrados</h2>
+<!-- ABA 1: PROBLEMAS ENCONTRADOS -->
 
-                <div class="abas-acessibilidade">
-                    <a href="?categoria=todos" class="aba {% if categoria_atual == 'todos' %}ativa{% endif %}">
-                    Todos
-                    </a>
+<section id="aba-problemas" class="painel-aba ativa">
 
-                    <a href="?categoria=visao" class="aba {% if categoria_atual == 'visao' %}ativa{% endif %}">
-                    Visão
-                    </a>
+    <div class="filtros-relatorio">
+        <span>Problemas identificados pelas verificações automáticas</span>
+    </div>
 
-                    <a href="?categoria=audicao" class="aba {% if categoria_atual == 'audicao' %}ativa{% endif %}">
-                    Audição
-                    </a>
+    <div class="area-detalhes">
 
-                    <a href="?categoria=motor" class="aba {% if categoria_atual == 'motor' %}ativa{% endif %}">
-                    Motor
-                    </a>
+        <div class="lista-problemas">
 
-                    <a href="?categoria=cognitiva" class="aba {% if categoria_atual == 'cognitiva' %}ativa{% endif %}">
-                    Cognitiva
-                    </a>
+            {% for resultado in resultados %}
 
-                    <a href="?categoria=fala" class="aba {% if categoria_atual == 'fala' %}ativa{% endif %}">
-                    Fala
-                    </a>
+            <button type="button"
+                    class="item-problema {% if forloop.first %}selecionado{% endif %}"
+                    data-problema="{{ forloop.counter0 }}"
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+
+                <span class="numero-problema">
+                    {{ forloop.counter|stringformat:"02d" }}
+                </span>
+
+                <span class="etiqueta-problema">Falha detectada</span>
+
+                <strong>{{ resultado.problema }}</strong>
+
+                <small>
+                    WCAG {{ resultado.criterio_wcag }}
+                </small>
+
+            </button>
+
+            {% empty %}
+
+            <p>Nenhum resultado disponível.</p>
+
+            {% endfor %}
+
+        </div>
+
+
+        <div class="detalhe-problema" id="detalhe-problema">
+
+            {% for resultado in resultados %}
+
+            <article class="conteudo-detalhe"
+                     id="detalhe-{{ forloop.counter0 }}"
+                     {% if not forloop.first %}hidden{% endif %}>
+
+                <span class="etiqueta-problema">Falha detectada</span>
+
+                <h3>{{ resultado.problema }}</h3>
+
+                <div class="dados-wcag">
+                    <strong>WCAG {{ resultado.criterio_wcag }}</strong>
+                    <span>{{ resultado.nivel }}</span>
                 </div>
 
-                {% if resultados %}
-                    {% for resultado in resultados %}
+                <h4>Descrição do problema</h4>
+                <p>{{ resultado.descricao }}</p>
 
-                        <article class="card-problema">
-                            
-                            <h3>
-                                {{ resultado.problema }}
-                            </h3>
-                            <p>{{ resultado.descricao }}</p>
-                            <p>
-                                <strong>Critério WCAG:</strong>
-                                {{ resultado.criterio_wcag }}
-                            </p>
-                            <p>
-                                <strong>Nível:</strong>
-                                {{ resultado.nivel }} 
-                            </p>
-                            <p>
-                                <strong>Usuários afetados:</strong>
-                                {{ resultado.afetados }}
-                            </p>
-                            <button class="aba">Saiba mais sobre o critério {{ resultado.criterio_wcag }}</button>
+                <h4>Usuários potencialmente afetados</h4>
+                <p>{{ resultado.afetados }}</p>
 
-                            <div class="elementos-comparacao">
-                                <div class="card-elemento">
-                                    <h4>Elemento: </h4>
-                                    <pre><code>{{ resultado.elemento }}</code></pre>
-                                </div>
+                <h4>O que foi encontrado?</h4>
+                <pre><code>{{ resultado.elemento }}</code></pre>
 
-                                <div class="card-elemento">
-                                    <h4>Possível solução</h4>
-                                    <pre><code>{{ resultado.solucao }}</code></pre>
-                                </div>
-                            </div>
-                        </article>
-                    {% endfor %}
-                {% else %}
-                        <p>
-                            Nenhum problema foi identificado pelas
-                            verificações automaticas realizadas.
-                        </p>
-                {% endif %}
-            </section>
+                <h4>Como corrigir</h4>
+                <pre><code>{{ resultado.solucao }}</code></pre>
 
-            <section class="limitacoes">
-                <div class="conteudo-limitacoes">
-                    <p class="subtitulo-secao">
-                        SOBRE OS RESULTADOS
-                    </p>
+                <p class="nota-avaliacao">
+                    A orientação é uma sugestão de correção.
+                    A verificação automática não substitui uma avaliação humana.
+                </p>
 
-                    <h2> Limitações da avaliação</h2>
+            </article>
 
-                    <p class="descricao-limitacoes">
-                        A análise automatizada identifica apenas parte
-                        das possíveis barreiras de acessibilidade.
-                        Alguns critérios das WCAG exigem avaliação
-                        manual, testes com usuários ou tecnologias
-                        assistivas.
+            {% endfor %}
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ABA 2: MAPA VISUAL E TELAS -->
+
+<section id="aba-mapa" class="painel-aba" hidden>
+
+    <div class="cabecalho-mapa">
+        <div>
+            <h3>A interface, de perto.</h3>
+            <p>
+                Localize cada achado no elemento renderizado.
+                Os destaques também têm alternativas na lista ao lado.
+            </p>
+        </div>
+    </div>
+
+    <div class="area-mapa">
+
+        <div class="visualizacao-captura">
+
+            {% if captura %}
+
+                <div class="imagem-site-container"
+                     id="imagem-site-container"
+                     data-largura="{{ captura.largura }}"
+                     data-altura="{{ captura.altura }}">
+
+                    <img
+                        id="imagem-site"
+                        src="data:image/png;base64,{{ captura.imagem }}"
+                        alt="Captura da página analisada"
+                    >
+
+                    <div id="marcacao-elemento"
+                         class="marcacao-elemento"
+                         hidden>
+                    </div>
+
+                </div>
+
+                <p class="legenda-captura">
+                    Captura da página analisada.
+                    Os retângulos indicam a localização aproximada
+                    dos elementos identificados.
+                </p>
+
+            {% else %}
+
+                <div class="captura-indisponivel">
+                    <h3>Captura indisponível</h3>
+                    <p>
+                        Não foi possível gerar a imagem desta página.
+                        Os problemas identificados continuam disponíveis
+                        na aba Problemas encontrados.
                     </p>
                 </div>
-            </section>
 
-        </main>
+            {% endif %}
 
-        <footer>
-            <p>© 2026 Validador de Acessibilidade - Protótipo acadêmico</p>
-        </footer>
+        </div>
 
-    </body>
-</html>
+
+        <aside class="painel-elementos">
+
+            <h3>Elementos desta tela</h3>
+
+            {% for resultado in resultados %}
+
+            <button type="button"
+                    class="item-mapa {% if forloop.first %}selecionado{% endif %}"
+                    data-problema="{{ forloop.counter0 }}"
+                    data-x="{{ resultado.coordenadas.x|default:'' }}"
+                    data-y="{{ resultado.coordenadas.y|default:'' }}"
+                    data-largura="{{ resultado.coordenadas.largura|default:'' }}"
+                    data-altura="{{ resultado.coordenadas.altura|default:'' }}"
+                    data-visualizavel="{{ resultado.visualizavel|yesno:'true,false' }}"
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+
+                <strong>
+                    {{ forloop.counter }}. {{ resultado.problema }}
+                </strong>
+
+                <small>WCAG {{ resultado.criterio_wcag }}</small>
+
+            </button>
+
+            {% empty %}
+
+            <p>Nenhum problema encontrado.</p>
+
+            {% endfor %}
+
+        </aside>
+
+    </div>
+</section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const abas = document.querySelectorAll(".aba-relatorio");
+    const painelProblemas = document.getElementById("aba-problemas");
+    const painelMapa = document.getElementById("aba-mapa");
+
+    abas.forEach(function (aba) {
+        aba.addEventListener("click", function () {
+
+            abas.forEach(function (item) {
+                item.classList.remove("ativa");
+                item.setAttribute("aria-selected", "false");
+            });
+
+            aba.classList.add("ativa");
+            aba.setAttribute("aria-selected", "true");
+
+            painelProblemas.hidden = aba.dataset.aba !== "problemas";
+            painelMapa.hidden = aba.dataset.aba !== "mapa";
+        });
+    });
+
+
+    // Seleção do problema na primeira aba.
+    document.querySelectorAll(".item-problema").forEach(function (item) {
+
+        item.addEventListener("click", function () {
+
+            document.querySelectorAll(".item-problema").forEach(function (outro) {
+                outro.classList.remove("selecionado");
+                outro.setAttribute("aria-pressed", "false");
+            });
+
+            item.classList.add("selecionado");
+            item.setAttribute("aria-pressed", "true");
+
+            document.querySelectorAll(".conteudo-detalhe").forEach(function (detalhe) {
+                detalhe.hidden = true;
+            });
+
+            const detalhe = document.getElementById(
+                "detalhe-" + item.dataset.problema
+            );
+
+            if (detalhe) {
+                detalhe.hidden = false;
+            }
+        });
+    });
+
+
+    // Seleção do problema na aba do mapa visual.
+    document.querySelectorAll(".item-mapa").forEach(function (item) {
+
+        item.addEventListener("click", function () {
+
+            document.querySelectorAll(".item-mapa").forEach(function (outro) {
+                outro.classList.remove("selecionado");
+                outro.setAttribute("aria-pressed", "false");
+            });
+
+            item.classList.add("selecionado");
+            item.setAttribute("aria-pressed", "true");
+
+            const marcador = document.getElementById("marcacao-elemento");
+            const container = document.getElementById("imagem-site-container");
+
+            if (!marcador || !container) return;
+
+            const x = parseFloat(item.dataset.x);
+            const y = parseFloat(item.dataset.y);
+            const largura = parseFloat(item.dataset.largura);
+            const altura = parseFloat(item.dataset.altura);
+
+            const larguraOriginal = parseFloat(container.dataset.largura);
+            const alturaOriginal = parseFloat(container.dataset.altura);
+
+            const visualizavel = item.dataset.visualizavel === "true";
+
+            if (
+                !visualizavel ||
+                !Number.isFinite(x) ||
+                !Number.isFinite(y) ||
+                !Number.isFinite(largura) ||
+                !Number.isFinite(altura) ||
+                !larguraOriginal ||
+                !alturaOriginal ||
+                largura <= 0 ||
+                altura <= 0
+            ) {
+                marcador.hidden = true;
+                return;
+            }
+
+            marcador.style.left = (x / larguraOriginal * 100) + "%";
+            marcador.style.top = (y / alturaOriginal * 100) + "%";
+            marcador.style.width = (largura / larguraOriginal * 100) + "%";
+            marcador.style.height = (altura / alturaOriginal * 100) + "%";
+
+            marcador.hidden = false;
+        });
+    });
+
+
+    // Seleciona o primeiro problema no mapa ao abrir a aba.
+    const primeiraAbaMapa = document.querySelector(".item-mapa");
+
+    if (primeiraAbaMapa) {
+        primeiraAbaMapa.click();
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,117 +1,135 @@
-{% load static %}
 
-<!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <title>Avaliador de Acessibilidade Web</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends 'base.html' %}
 
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% block titulo %}Início | Avaliador de Acessibilidade Web{% endblock %}
+{% block titulo_pagina %}Visão inicial{% endblock %}
+{% block menu_inicio %}ativo{% endblock %}
 
-        <link rel="stylesheet" href="{% static 'style.css' %}">
-    </head>
-    <body>
-        <header>
-            <nav>
-                <a href="/" class="ativo">Inicio</a>
-                <a href="como-funciona.html">Como funciona</a>
-                <a href="sobre-acessibilidade.html">Sobre acessibilidade</a>
-                <a href="sobre-projeto.html">Sobre o projeto</a>
-            </nav>
-        </header>
+{% block conteudo %}
 
-        <main>
-            <section id="inicio">
-                <h1>Avaliador de Acessibilidade Web da UFLA</h1>
-                <p>Analise páginas da web, identifique possíveis barreiras
-                    de acessibilidade e receba orientações baseadas nas
-                    normas WCAG.
-                </p>  
-            </section>
+<section class="boas-vindas">
+    <div class="texto-boas-vindas">
+        <span class="etiqueta-secao">ACESSIBILIDADE DIGITAL</span>
 
-            <section class="area-analise">
-                <div class="abas-analise">
-                    <button type="button" class="aba ativa">Analisar por URL</button>
-                    <button type="button" class="aba">Analisar por HTML</button>
-                </div>
-                <form class="form-analise" method="post">
-                    {% csrf_token %}
+        <h2>Avaliador de Acessibilidade Web da UFLA</h2>
 
-                    <label for="url">
-                        Endereço da página (URL)
-                    </label>
-                    <div class="campo-analise">
-                        <input type="url" id="url" name="url" placeholder="https://exemplo.com.br" required>
-                        <button type="submit" class="btn-analisar">Analisar página →</button>
-                        <button type="reset" class="btn-limpar">Limpar</button>
-                    </div>
-                    <p class="texto-ajuda">Informe o endereço público da página que deseja analisar.</p>
-                </form>
+        <p>
+            Analise páginas da web, identifique possíveis barreiras
+            de acessibilidade e receba orientações baseadas nas
+            normas WCAG.
+        </p>
+    </div>
+</section>
 
-                {% if erro %}
-                    <p>{{ erro }}</p>
-                {% endif %}
-                
-            </section>
+<section class="area-analise">
+    <div class="cabecalho-secao">
+        <div>
+            <span class="etiqueta-secao">AVALIAÇÃO</span>
+            <h2>Iniciar análise</h2>
+            <p>Informe a página que deseja avaliar.</p>
+        </div>
+        <span class="icone-secao" aria-hidden="true">↗</span>
+    </div>
 
-            <section class="resultados">
-                <p class="subtitulo-secao">RESULTADOS E ORIENTAÇÕES</p>
-                <h2>O que você encontrará na análise</h2>
-                <p class="descricao-resultados">O relatório apresenta os principais problemas de acessibilidade
-                    identificados na página, com informações e orientações baseadas nas WCAG.
-                </p>
+    <div class="abas-analise">
+        <button type="button" class="aba ativa">Analisar por URL</button>
+        <button type="button" class="aba">Analisar por HTML</button>
+    </div>
 
-                <div class="cards">
-                    <div class="card">
-                        <h3> Problemas identificados</h3>
-                        <p>Barreiras de acessibilidade detectadas automaticamente.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Onde está o problema</h3>
-                        <p>Elemento ou trecho da página relacionado ao resultado.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Critério WCAG relacionado</h3>
-                        <p>Explicação do critério, princípio e nível de conformidade.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Quem pode ser impactado</h3>
-                        <p>Informações sobre usuários e formas de interação potencialmente afetados.</p>
-                    </div>
-                    <div class="card">
-                        <h3>Como corrigir</h3>
-                        <p>Orientações práticas e exemplos para auxiliar na resolução do problema.</p>
-                    </div>
-                </div>
-            </section>
+    <form class="form-analise" method="post">
+        {% csrf_token %}
 
-            <section class="limitacoes">
-                <div class="icone-info">
-                    <span>i</span>
-                </div>
-                <div class="conteudo-limitacoes">
+        <label for="url">Endereço da página (URL)</label>
 
-                    <p class="subtitulo-secao">
-                        Sobre os resultados
-                    </p>
+        <div class="campo-analise">
+            <input
+                type="url"
+                id="url"
+                name="url"
+                placeholder="https://exemplo.com.br"
+                required
+            >
 
-                <h2>Limitações da avaliação</h2>
-                <p class="descricao-limitacoes">
-                    A análise automatizada consegue identificar apenas parte das barreiras de acessibilidade.
-                    Alguns critérios das WCAG exigem avaliação manual, testes com usuários ou tecnologias assistivas.
-                    Portanto, a ausência de problemas automáticos não significa que a página esteja totalmente
-                    acessível ou em conformidade com as WCAG.
-                </p>
-                </div>
-            </section>
-        </main>
+            <button type="submit" class="btn-analisar">
+                Analisar página <span aria-hidden="true">→</span>
+            </button>
 
-        <footer>
-            <p>© 2026 Validador de Acessibilidade - Protótipo acadêmico</p>
-        </footer>
+            <button type="reset" class="btn-limpar">
+                Limpar
+            </button>
+        </div>
 
-    </body>
-</html>
+        <p class="texto-ajuda">
+            Informe o endereço público da página que deseja analisar.
+        </p>
+    </form>
+
+    {% if erro %}
+        <p class="mensagem-erro" role="alert">{{ erro }}</p>
+    {% endif %}
+</section>
+
+<section class="secao-resultados">
+    <div class="cabecalho-secao">
+        <div>
+            <span class="etiqueta-secao">RESULTADOS E ORIENTAÇÕES</span>
+            <h2>O que você encontrará na análise</h2>
+            <p class="descricao-resultados">
+                O relatório apresenta os principais problemas de acessibilidade
+                identificados na página, com informações e orientações
+                baseadas nas WCAG.
+            </p>
+        </div>
+    </div>
+
+    <div class="cards">
+        <article class="card">
+            <span class="numero-card">01</span>
+            <h3>Problemas identificados</h3>
+            <p>Barreiras de acessibilidade detectadas automaticamente.</p>
+        </article>
+
+        <article class="card">
+            <span class="numero-card">02</span>
+            <h3>Onde está o problema</h3>
+            <p>Elemento ou trecho da página relacionado ao resultado.</p>
+        </article>
+
+        <article class="card">
+            <span class="numero-card">03</span>
+            <h3>Critério WCAG relacionado</h3>
+            <p>Explicação do critério, princípio e nível de conformidade.</p>
+        </article>
+
+        <article class="card">
+            <span class="numero-card">04</span>
+            <h3>Quem pode ser impactado</h3>
+            <p>Informações sobre usuários e formas de interação potencialmente afetados.</p>
+        </article>
+
+        <article class="card">
+            <span class="numero-card">05</span>
+            <h3>Como corrigir</h3>
+            <p>Orientações práticas e exemplos para auxiliar na resolução do problema.</p>
+        </article>
+    </div>
+</section>
+
+<section class="limitacoes">
+    <div class="icone-info" aria-hidden="true">i</div>
+
+    <div class="conteudo-limitacoes">
+        <span class="etiqueta-secao">SOBRE OS RESULTADOS</span>
+        <h2>Limitações da avaliação</h2>
+
+        <p class="descricao-limitacoes">
+            A análise automatizada consegue identificar apenas parte das
+            barreiras de acessibilidade. Alguns critérios das WCAG exigem
+            avaliação manual, testes com usuários ou tecnologias assistivas.
+            Portanto, a ausência de problemas automáticos não significa que
+            a página esteja totalmente acessível ou em conformidade com as WCAG.
+        </p>
+    </div>
+</section>
+
+{% endblock %}

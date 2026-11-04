@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Sobre acessibilidade | AcessoLab{% endblock %}
+{% block titulo_pagina %}Sobre acessibilidade{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-acessibilidade">
+
+    <header class="introducao-wcag">
+        <span class="etiqueta-secao">ACESSIBILIDADE DIGITAL</span>
+
+        <h2>Entenda as diretrizes WCAG</h2>
+
+        <p>
+            As Diretrizes de Acessibilidade para Conteúdo Web (WCAG)
+            são recomendações internacionais desenvolvidas pelo W3C
+            para tornar conteúdos e aplicações web mais acessíveis
+            às pessoas com deficiência.
+        </p>
+
+        <p>
+            Elas orientam o desenvolvimento e a avaliação de páginas
+            web, considerando diferentes formas de perceber,
+            compreender e interagir com conteúdos digitais.
+        </p>
+    </header>
+
+    <section class="principios-wcag">
+        <h3>Os quatro princípios da acessibilidade</h3>
+
+        <div class="grade-principios">
+
+            <article class="card-principio">
+                <span>01</span>
+                <h4>Perceptível</h4>
+                <p>
+                    As informações e os componentes da interface
+                    devem ser apresentados de maneiras que os
+                    usuários consigam perceber.
+                </p>
+            </article>
+
+            <article class="card-principio">
+                <span>02</span>
+                <h4>Operável</h4>
+                <p>
+                    Os componentes e a navegação devem permitir
+                    interação por diferentes formas de entrada,
+                    incluindo o teclado.
+                </p>
+            </article>
+
+            <article class="card-principio">
+                <span>03</span>
+                <h4>Compreensível</h4>
+                <p>
+                    As informações e a operação da interface
+                    devem ser compreensíveis e previsíveis.
+                </p>
+            </article>
+
+            <article class="card-principio">
+                <span>04</span>
+                <h4>Robusto</h4>
+                <p>
+                    O conteúdo deve ser interpretado de maneira
+                    confiável por navegadores e tecnologias assistivas.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="niveis-wcag">
+        <h3>Níveis de conformidade</h3>
+
+        <div class="grade-niveis">
+            <article class="card-nivel">
+                <strong>A</strong>
+                <h4>Nível básico</h4>
+                <p>Requisitos fundamentais de acessibilidade.</p>
+            </article>
+
+            <article class="card-nivel">
+                <strong>AA</strong>
+                <h4>Nível intermediário</h4>
+                <p>Requisitos adicionais para uma experiência mais acessível.</p>
+            </article>
+
+            <article class="card-nivel">
+                <strong>AAA</strong>
+                <h4>Nível avançado</h4>
+                <p>Requisitos mais rigorosos, nem sempre aplicáveis a todo conteúdo.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="catalogo-wcag">
+
+        <div class="cabecalho-catalogo">
+            <div>
+                <span class="etiqueta-secao">REFERÊNCIA PARA ESTUDO</span>
+                <h3>Catálogo educativo WCAG 2.2 A/AA</h3>
+                <p>
+                    Consulte os critérios, compreenda sua finalidade
+                    e identifique aspectos que precisam ser avaliados.
+                </p>
+            </div>
+
+            <span class="contador-criterios">
+                {{ criterios|length }} critérios
+            </span>
+        </div>
+
+        <div class="lista-criterios">
+
+            {% for criterio in criterios %}
+
+            <details class="criterio-card">
+
+                <summary>
+                    <span class="seta-criterio" aria-hidden="true"></span>
+
+                    <span class="codigo-criterio">
+                        {{ criterio.codigo }} · {{ criterio.nivel }}
+                    </span>
+
+                    <span class="nome-criterio">
+                        {{ criterio.nome }}
+                    </span>
+                </summary>
+
+                <div class="conteudo-criterio">
+
+                    <h4>O que este critério exige?</h4>
+                    <p>{{ criterio.descricao }}</p>
+
+                    <h4>Por que é importante?</h4>
+                    <p>{{ criterio.importancia }}</p>
+
+                    <h4>Como avaliar?</h4>
+                    <p>{{ criterio.avaliacao }}</p>
+
+                    <div class="referencia-criterio">
+                        WCAG 2.2 · Critério {{ criterio.codigo }} ·
+                        Nível {{ criterio.nivel }}
+                    </div>
+
+                </div>
+
+            </details>
+
+            {% empty %}
+
+            <p>Nenhum critério cadastrado.</p>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <aside class="aviso-avaliacao">
+        <strong>Importante sobre avaliações automatizadas</strong>
+        <p>
+            Ferramentas automatizadas conseguem identificar apenas
+            parte dos problemas de acessibilidade. Alguns critérios
+            exigem inspeção humana, testes de navegação e avaliação
+            com tecnologias assistivas. Um resultado automático
+            sem problemas identificados não comprova conformidade
+            integral com as WCAG.
+        </p>
+    </aside>
+
+</section>
+
+{% endblock %}
