@@ -11,13 +11,77 @@
         <h2>Relatório de acessibilidade</h2>
         <p class="url-analisada">{{ url }}</p>
     </div>
+
+    <div class="acoes-relatorio">
+
+        <a href="{% url 'home' %}" class="botao-nova-analise">
+            <span aria-hidden="true">+</span>
+            Fazer uma nova análise
+        </a>
+
+    </div>
 </section>
+
 
 <section class="aviso-relatorio">
     Avaliação automatizada parcial baseada nas verificações disponíveis.
     A ausência de falhas detectadas não significa conformidade com as WCAG.
     A navegação, o conteúdo e as tecnologias assistivas também exigem
     avaliação humana.
+</section>
+
+<section class="painel-iaa">
+
+    <div class="iaa-cabecalho">
+        <div class="iaa-informacoes">
+            <span class="iaa-legenda">RESULTADO DA AVALIAÇÃO</span>
+            <h3>Índice de Acessibilidade Automatizada</h3>
+            <p>Resumo das verificações realizadas nesta página.</p>
+        </div>
+
+        <a href="{% url 'baixar_relatorio' %}" class="botao-baixar-relatorio">
+            <span aria-hidden="true">↓</span>
+            Baixar relatório PDF
+        </a>
+    </div>
+
+    <div class="iaa-nota-area">
+
+        {% if iaa.nota != None %}
+
+            <div class="iaa-nota">
+                <strong>{{ iaa.nota }}</strong>
+                <span>/ 100</span>
+            </div>
+
+            <span class="iaa-classificacao">
+                {{ iaa.classificacao }}
+            </span>
+
+            <div class="iaa-barra">
+                <div
+                    class="iaa-progresso"
+                    style="width: {{ iaa.nota }}%">
+                </div>
+            </div>
+
+        {% else %}
+
+            <h3>Nota indisponível</h3>
+            <p>Não foi possível calcular o índice nesta avaliação.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="iaa-aviso">
+        <span aria-hidden="true">ⓘ</span>
+        <p>
+            O índice considera somente as verificações automáticas executadas.
+            Ele não representa uma certificação de conformidade com a WCAG 2.2.
+        </p>
+    </div>
+
 </section>
 
 <div class="resumo-contagem">
@@ -89,33 +153,76 @@
             {% for resultado in resultados %}
 
             <article class="conteudo-detalhe"
-                     id="detalhe-{{ forloop.counter0 }}"
-                     {% if not forloop.first %}hidden{% endif %}>
+                    id="detalhe-{{ forloop.counter0 }}"
+                    {% if not forloop.first %}hidden{% endif %}>
 
-                <span class="etiqueta-problema">Falha detectada</span>
+                <div class="detalhe-topo">
+                    <span class="etiqueta-problema">
+                        Falha detectada
+                    </span>
+
+                    <span class="codigo-criterio">
+                        WCAG {{ resultado.criterio_wcag }}
+                    </span>
+                </div>
 
                 <h3>{{ resultado.problema }}</h3>
 
                 <div class="dados-wcag">
-                    <strong>WCAG {{ resultado.criterio_wcag }}</strong>
+                    <strong>Critério {{ resultado.criterio_wcag }}</strong>
                     <span>{{ resultado.nivel }}</span>
                 </div>
 
-                <h4>Descrição do problema</h4>
-                <p>{{ resultado.descricao }}</p>
+                <!-- CARDS EXPLICATIVOS -->
 
-                <h4>Usuários potencialmente afetados</h4>
-                <p>{{ resultado.afetados }}</p>
+                <div class="grade-explicacoes">
 
-                <h4>O que foi encontrado?</h4>
-                <pre><code>{{ resultado.elemento }}</code></pre>
+                    <section class="card-explicacao">
+                        <span class="icone-explicacao" aria-hidden="true">◎</span>
+                        <h4>O que esse critério exige?</h4>
+                        <p>{{ resultado.o_que_exige }}</p>
+                    </section>
 
-                <h4>Como corrigir</h4>
-                <pre><code>{{ resultado.solucao }}</code></pre>
+                    <section class="card-explicacao">
+                        <span class="icone-explicacao" aria-hidden="true">★</span>
+                        <h4>Por que é importante?</h4>
+                        <p>{{ resultado.importancia }}</p>
+                    </section>
+
+                    <section class="card-explicacao">
+                        <span class="icone-explicacao" aria-hidden="true">♧</span>
+                        <h4>Quem pode ser afetado?</h4>
+                        <p>{{ resultado.publico_afetado }}</p>
+                    </section>
+
+                    <section class="card-explicacao">
+                        <span class="icone-explicacao" aria-hidden="true">↗</span>
+                        <h4>Qual é o impacto?</h4>
+                        <p>{{ resultado.impacto_pessoas }}</p>
+                    </section>
+
+                </div>
+
+                <!-- CÓDIGO IDENTIFICADO -->
+
+                <section class="bloco-codigo">
+                    <h4>O que foi encontrado?</h4>
+                    <pre><code>{{ resultado.elemento }}</code></pre>
+                </section>
+
+                <!-- ORIENTAÇÃO DE CORREÇÃO -->
+
+                <section class="bloco-solucao">
+                    <h4>
+                        <span aria-hidden="true">✓</span>
+                        Como corrigir
+                    </h4>
+                    <p>{{ resultado.solucao }}</p>
+                </section>
 
                 <p class="nota-avaliacao">
-                    A orientação é uma sugestão de correção.
-                    A verificação automática não substitui uma avaliação humana.
+                    A verificação automatizada não substitui a avaliação humana
+                    da conformidade com as WCAG.
                 </p>
 
             </article>

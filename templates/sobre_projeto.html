@@ -1,0 +1,271 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Sobre o projeto | AcessoLab{% endblock %}
+{% block titulo_pagina %}Sobre o projeto{% endblock %}
+
+{% block menu_projeto %}ativo{% endblock %}
+{% block aria_projeto %}aria-current="page"{% endblock %}
+
+{% block conteudo %}
+
+<section class="sobre-projeto">
+
+    <!-- APRESENTAÇÃO -->
+
+    <header class="projeto-hero">
+        <span class="etiqueta-secao">CONHEÇA O ACESSOLAB</span>
+
+        <h2>
+            Tecnologia a serviço da
+            <span>acessibilidade digital.</span>
+        </h2>
+
+        <p>
+            O AcessoLab é uma plataforma web desenvolvida com a
+            proposta de auxiliar na identificação de possíveis
+            problemas de acessibilidade em sites e aplicações web,
+            utilizando verificações automatizadas baseadas nas
+            diretrizes WCAG 2.2.
+        </p>
+    </header>
+
+    <!-- SOBRE -->
+
+    <section class="projeto-apresentacao">
+
+        <div class="projeto-texto">
+            <span class="etiqueta-secao">O PROJETO</span>
+
+            <h3>Por que o AcessoLab foi desenvolvido?</h3>
+
+            <p>
+                A acessibilidade digital é fundamental para que
+                pessoas com diferentes habilidades possam acessar
+                e utilizar conteúdos e serviços disponíveis na web.
+            </p>
+
+            <p>
+                Entretanto, problemas na estrutura, nos elementos
+                e na apresentação de páginas podem criar barreiras
+                durante a navegação e a interação.
+            </p>
+
+            <p>
+                Nesse contexto, o AcessoLab busca oferecer um recurso
+                de apoio à avaliação de acessibilidade, apresentando
+                possíveis problemas identificados e informações que
+                auxiliem na compreensão dos critérios relacionados.
+            </p>
+        </div>
+
+        <div class="projeto-destaque">
+            <div class="destaque-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v10M7 12h10"/>
+                </svg>
+            </div>
+
+            <h3>Acessibilidade desde a concepção</h3>
+
+            <p>
+                Promover a compreensão das barreiras digitais
+                é um passo importante para construir experiências
+                web mais inclusivas.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- OBJETIVOS -->
+
+    <section class="projeto-objetivos">
+
+        <div class="titulo-secao-projeto">
+            <span class="etiqueta-secao">PROPÓSITO</span>
+            <h3>Objetivos do projeto</h3>
+            <p>
+                Conheça os principais propósitos da plataforma.
+            </p>
+        </div>
+
+        <div class="grade-objetivos">
+
+            <article class="card-objetivo">
+                <span class="objetivo-numero">01</span>
+                <h4>Identificar possíveis barreiras</h4>
+                <p>
+                    Executar verificações automatizadas para
+                    identificar possíveis problemas de
+                    acessibilidade nas páginas analisadas.
+                </p>
+            </article>
+
+            <article class="card-objetivo">
+                <span class="objetivo-numero">02</span>
+                <h4>Facilitar a compreensão</h4>
+                <p>
+                    Apresentar explicações sobre os critérios
+                    WCAG relacionados aos problemas encontrados
+                    e seus possíveis impactos.
+                </p>
+            </article>
+
+            <article class="card-objetivo">
+                <span class="objetivo-numero">03</span>
+                <h4>Orientar melhorias</h4>
+                <p>
+                    Disponibilizar informações e sugestões
+                    que auxiliem na correção dos problemas
+                    identificados.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- DIRETRIZES -->
+
+    <section class="projeto-diretrizes">
+
+        <div class="diretrizes-texto">
+            <span class="etiqueta-secao">REFERENCIAL</span>
+            <h3>Diretrizes WCAG 2.2</h3>
+
+            <p>
+                A plataforma utiliza as Diretrizes de Acessibilidade
+                para Conteúdo Web (WCAG) 2.2 como referência para
+                suas verificações automatizadas.
+            </p>
+
+            <p>
+                Essas diretrizes são organizadas em quatro princípios
+                fundamentais que orientam a criação de conteúdos
+                web acessíveis.
+            </p>
+        </div>
+
+        <div class="grade-principios">
+
+            <div class="principio-item">
+                <strong>01</strong>
+                <div>
+                    <h4>Perceptível</h4>
+                    <p>As informações devem poder ser percebidas.</p>
+                </div>
+            </div>
+
+            <div class="principio-item">
+                <strong>02</strong>
+                <div>
+                    <h4>Operável</h4>
+                    <p>Os componentes e a navegação devem ser operáveis.</p>
+                </div>
+            </div>
+
+            <div class="principio-item">
+                <strong>03</strong>
+                <div>
+                    <h4>Compreensível</h4>
+                    <p>As informações e a operação devem ser compreensíveis.</p>
+                </div>
+            </div>
+
+            <div class="principio-item">
+                <strong>04</strong>
+                <div>
+                    <h4>Robusto</h4>
+                    <p>O conteúdo deve ser interpretável por diferentes tecnologias.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- TECNOLOGIAS -->
+
+    <section class="projeto-tecnologias">
+
+        <div class="titulo-secao-projeto">
+            <span class="etiqueta-secao">DESENVOLVIMENTO</span>
+            <h3>Tecnologias utilizadas</h3>
+            <p>
+                Ferramentas empregadas no desenvolvimento da plataforma.
+            </p>
+        </div>
+
+        <div class="grade-tecnologias">
+
+            <article class="tecnologia-card">
+                <strong>Python</strong>
+                <span>Linguagem de programação</span>
+            </article>
+
+            <article class="tecnologia-card">
+                <strong>Django</strong>
+                <span>Framework web</span>
+            </article>
+
+            <article class="tecnologia-card">
+                <strong>HTML e CSS</strong>
+                <span>Estrutura e apresentação da interface</span>
+            </article>
+
+            <article class="tecnologia-card">
+                <strong>WCAG 2.2</strong>
+                <span>Diretrizes de acessibilidade</span>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- LIMITAÇÕES -->
+
+    <section class="projeto-limitacoes">
+
+        <span class="limite-icone" aria-hidden="true">ⓘ</span>
+
+        <div>
+            <h3>Compromisso com uma avaliação responsável</h3>
+
+            <p>
+                O AcessoLab realiza uma avaliação automatizada
+                parcial. Nem todos os critérios de acessibilidade
+                podem ser verificados automaticamente, pois alguns
+                dependem de interpretação humana, contexto e testes
+                com tecnologias assistivas.
+            </p>
+
+            <p>
+                Por isso, os resultados devem ser interpretados
+                como informações de apoio, e não como uma
+                certificação de conformidade com as WCAG.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- CHAMADA FINAL -->
+
+    <section class="projeto-chamada">
+        <div>
+            <h3>Conheça a plataforma na prática</h3>
+            <p>
+                Acesse o AcessoLab e realize uma análise
+                automatizada de acessibilidade.
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="botao-projeto">
+            Acessar plataforma
+            <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+</section>
+
+{% endblock %}

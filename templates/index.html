@@ -26,18 +26,44 @@
         <div>
             <span class="etiqueta-secao">AVALIAÇÃO</span>
             <h2>Iniciar análise</h2>
-            <p>Informe a página que deseja avaliar.</p>
+            <p>Escolha como deseja fornecer o conteúdo para avaliação.</p>
         </div>
+
         <span class="icone-secao" aria-hidden="true">↗</span>
     </div>
 
-    <div class="abas-analise">
-        <button type="button" class="aba ativa">Analisar por URL</button>
-        <button type="button" class="aba">Analisar por HTML</button>
+    <div class="abas-analise" role="group" aria-label="Modalidade de análise">
+        <button
+            type="button"
+            class="aba ativa"
+            id="aba-url"
+            aria-pressed="true"
+            aria-controls="formulario-url"
+        >
+            Analisar por URL
+        </button>
+
+        <button
+            type="button"
+            class="aba"
+            id="aba-html"
+            aria-pressed="false"
+            aria-controls="formulario-html"
+        >
+            Analisar por HTML
+        </button>
     </div>
 
-    <form class="form-analise" method="post">
+    <!-- Formulário de análise por URL -->
+    <form
+        class="form-analise"
+        id="formulario-url"
+        method="post"
+        {% if modo_atual == 'html' %}hidden{% endif %}
+    >
         {% csrf_token %}
+
+        <input type="hidden" name="modo" value="url">
 
         <label for="url">Endereço da página (URL)</label>
 
@@ -64,6 +90,47 @@
         </p>
     </form>
 
+    <!-- Formulário de análise por HTML -->
+    <form
+        class="form-analise"
+        id="formulario-html"
+        method="post"
+        {% if modo_atual != 'html' %}hidden{% endif %}
+    >
+        {% csrf_token %}
+
+        <input type="hidden" name="modo" value="html">
+
+        <label for="html">
+            Código HTML da página
+        </label>
+
+        <textarea
+            id="html"
+            name="html"
+            rows="12"
+            maxlength="200000"
+            placeholder="Cole aqui o código HTML que deseja analisar..."
+            required
+        ></textarea>
+
+        <div class="campo-analise">
+            <button type="submit" class="btn-analisar">
+                Analisar HTML <span aria-hidden="true">→</span>
+            </button>
+
+            <button type="reset" class="btn-limpar">
+                Limpar
+            </button>
+        </div>
+
+        <p class="texto-ajuda">
+            Cole o código-fonte HTML da página. A análise considera
+            a estrutura fornecida, sem executar JavaScript ou carregar
+            recursos externos.
+        </p>
+    </form>
+
     {% if erro %}
         <p class="mensagem-erro" role="alert">{{ erro }}</p>
     {% endif %}
@@ -74,6 +141,7 @@
         <div>
             <span class="etiqueta-secao">RESULTADOS E ORIENTAÇÕES</span>
             <h2>O que você encontrará na análise</h2>
+
             <p class="descricao-resultados">
                 O relatório apresenta os principais problemas de acessibilidade
                 identificados na página, com informações e orientações
@@ -131,5 +199,42 @@
         </p>
     </div>
 </section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const abaUrl = document.getElementById("aba-url");
+        const abaHtml = document.getElementById("aba-html");
+
+        const formularioUrl = document.getElementById("formulario-url");
+        const formularioHtml = document.getElementById("formulario-html");
+
+        function selecionarAba(modo) {
+            const urlAtiva = modo === "url";
+
+            formularioUrl.hidden = !urlAtiva;
+            formularioHtml.hidden = urlAtiva;
+
+            abaUrl.classList.toggle("ativa", urlAtiva);
+            abaHtml.classList.toggle("ativa", !urlAtiva);
+
+            abaUrl.setAttribute("aria-pressed", String(urlAtiva));
+            abaHtml.setAttribute("aria-pressed", String(!urlAtiva));
+        }
+
+        abaUrl.addEventListener("click", function () {
+            selecionarAba("url");
+        });
+
+        abaHtml.addEventListener("click", function () {
+            selecionarAba("html");
+        });
+
+        {% if modo_atual == 'html' %}
+            selecionarAba("html");
+        {% else %}
+            selecionarAba("url");
+        {% endif %}
+    });
+</script>
 
 {% endblock %}

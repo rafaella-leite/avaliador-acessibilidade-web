@@ -1,5 +1,6 @@
 {% load static %}
 
+
 <!DOCTYPE html>
 <html lang="pt-br">
     <head>
@@ -22,40 +23,86 @@
         <div class="layout-sistema">
 
             <aside class="menu-lateral">
-                <div class="espaco-superior-menu"></div>
+
+                <div class="identidade-menu">
+                    <div class="logo-acessolab" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 7V17M7 12H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <div class="texto-identidade">
+                        <strong>AcessoLab</strong>
+                        <span>Acessibilidade digital</span>
+                    </div>
+                </div>
 
                 <nav class="navegacao-lateral" aria-label="Navegação principal">
+
                     <p class="titulo-menu">MENU PRINCIPAL</p>
 
                     <a href="{% url 'home' %}"
-                    class="item-menu {% block menu_inicio %}{% endblock %}">
-                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                    class="item-menu {% block menu_inicio %}{% endblock %}"
+                    {% block aria_inicio %}{% endblock %}>
+
+                        <span class="icone-menu" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3.5 10.5 12 3.5l8.5 7M5.5 9.5v10h13v-10M9.5 19.5v-6h5v6"/>
+                            </svg>
+                        </span>
                         <span>Início</span>
                     </a>
 
-                    <a href="{#}"
-                    class="item-menu">
-                        <span class="icone-menu" aria-hidden="true">⌂</span>
-                        <span>Como funciona</span>
+                    <a href="{% url 'como_funciona' %}"
+                        class="item-menu {% block menu_como_funciona %}{% endblock %}"
+                        {% block aria_como_funciona %}{% endblock %}>
+
+                            <span class="icone-menu" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M10 9.5a2.2 2.2 0 1 1 3.7 1.6c-1 .8-1.7 1.2-1.7 2.4M12 17h.01"/>
+                                </svg>
+                            </span>
+
+                            <span>Como funciona</span>
+                        </a>
                     </a>
 
-                    <a href="{% url 'sobre_acessibilidade' %}" class="item-menu">
-                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                    <a href="{% url 'sobre_acessibilidade' %}"
+                    class="item-menu {% block menu_acessibilidade %}{% endblock %}"
+                    {% block aria_acessibilidade %}{% endblock %}>
+
+                        <span class="icone-menu" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="4.5" r="2"/>
+                                <path d="M4 8.5h16M12 7v13M8 20l4-7 4 7"/>
+                            </svg>
+                        </span>
                         <span>Sobre acessibilidade</span>
                     </a>
 
-                    <a href="{#}"
-                    class="item-menu">
-                        <span class="icone-menu" aria-hidden="true">⌂</span>
+                    <a href="{% url 'sobre_projeto' %}"
+                        class="item-menu {% block menu_projeto %}{% endblock %}"
+                        {% block aria_projeto %}{% endblock %}>
+
+                         <span class="icone-menu" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M4 5.5h16v13H4zM8 9h8M8 12h8M8 15h5"/>
+                            </svg>
+                        </span>
+
                         <span>Sobre o projeto</span>
-                    </a>                    
+                    </a>
+
                 </nav>
 
                 <div class="rodape-menu">
-                    <div class="selo-menu" aria-hidden="true">WCAG</div>
+                    <div class="selo-menu">WCAG 2.2</div>
                     <p>Diretrizes de acessibilidade</p>
                     <small>Protótipo acadêmico</small>
                 </div>
+
             </aside>
 
             <div class="area-sistema">

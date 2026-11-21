@@ -1,65 +1,576 @@
-
 from django.shortcuts import render
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
+from .services.accessibility import analisar_url, analisar_html, calcular_iaa
+from django.http import HttpResponse
+from django.utils import timezone
 
-from .services.accessibility import analisar_url
+from io import BytesIO
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    KeepTogether,
+)
+
+
+def salvar_relatorio_sessao(request, resultados, iaa, identificacao, modo):
+    """
+    Armazena os dados necessários para gerar o PDF
+    sem executar novamente a análise.
+    """
+    request.session["relatorio_acessibilidade"] = {
+        "resultados": resultados,
+        "iaa": iaa,
+        "identificacao": identificacao,
+        "modo": modo,
+        "data_analise": timezone.localtime().strftime("%d/%m/%Y às %H:%M"),
+    }
+
+    request.session.modified = True
+
+
+def registrar_fontes_pdf():
+    """
+    Registra uma fonte Unicode para preservar acentos
+    e caracteres da língua portuguesa no PDF.
+    """
+    import os
+    import reportlab
+
+    pasta_fontes = os.path.join(
+        os.path.dirname(reportlab.__file__),
+        "fonts"
+    )
+
+    caminhos = [
+        r"C:\Windows\Fonts\arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        os.path.join(pasta_fontes, "Vera.ttf"),
+    ]
+
+    for caminho in caminhos:
+        if os.path.exists(caminho):
+            pdfmetrics.registerFont(TTFont("AcessoLab", caminho))
+            return "AcessoLab"
+
+    return "Helvetica"
+
+
+def texto_pdf(valor):
+    """
+    Prepara textos para utilização nos parágrafos do ReportLab.
+    """
+    if valor is None:
+        return "Não informado"
+
+    texto = escape(str(valor))
+    return texto.replace("\n", "<br/>")
+
+
+def baixar_relatorio_pdf(request):
+    """
+    Gera e disponibiliza o relatório de acessibilidade em PDF.
+    Utiliza os resultados armazenados na sessão.
+    """
+    dados = request.session.get("relatorio_acessibilidade")
+
+    if not dados:
+        return HttpResponse(
+            "Não há uma análise disponível para gerar o relatório. "
+            "Realize uma análise primeiro.",
+            status=404,
+            content_type="text/plain; charset=utf-8",
+        )
+
+    resultados = dados.get("resultados", [])
+    iaa = dados.get("iaa", {})
+    identificacao = dados.get("identificacao", "Não informado")
+    modo = dados.get("modo", "Não informado")
+    data_analise = dados.get("data_analise", "Não informada")
+
+    fonte = registrar_fontes_pdf()
+
+    buffer = BytesIO()
+
+    documento = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+        title="Relatório de Acessibilidade - AcessoLab",
+        author="AcessoLab",
+    )
+
+    estilos = getSampleStyleSheet()
+
+    titulo = ParagraphStyle(
+        "TituloAcessoLab",
+        parent=estilos["Title"],
+        fontName=fonte,
+        fontSize=20,
+        leading=26,
+        textColor=colors.HexColor("#5141A5"),
+        alignment=TA_CENTER,
+        spaceAfter=12,
+    )
+
+    subtitulo = ParagraphStyle(
+        "SubtituloAcessoLab",
+        parent=estilos["Heading2"],
+        fontName=fonte,
+        fontSize=13,
+        leading=18,
+        textColor=colors.HexColor("#242D48"),
+        spaceBefore=12,
+        spaceAfter=8,
+    )
+
+    texto = ParagraphStyle(
+        "TextoAcessoLab",
+        parent=estilos["BodyText"],
+        fontName=fonte,
+        fontSize=9,
+        leading=14,
+        textColor=colors.HexColor("#34415F"),
+        spaceAfter=6,
+        wordWrap="CJK",
+    )
+
+    pequeno = ParagraphStyle(
+        "PequenoAcessoLab",
+        parent=texto,
+        fontSize=8,
+        leading=11,
+    )
+
+    destaque = ParagraphStyle(
+        "DestaqueAcessoLab",
+        parent=texto,
+        fontName=fonte,
+        textColor=colors.HexColor("#5141A5"),
+    )
+
+    elementos = []
+
+    # Cabeçalho
+    elementos.append(Paragraph("AcessoLab", titulo))
+    elementos.append(
+        Paragraph("Relatório de acessibilidade web", subtitulo)
+    )
+
+    elementos.append(
+        Paragraph(
+            f"<b>Conteúdo analisado:</b> {texto_pdf(identificacao)}",
+            texto,
+        )
+    )
+
+    elementos.append(
+        Paragraph(
+            f"<b>Modalidade:</b> {texto_pdf(modo)}",
+            texto,
+        )
+    )
+
+    elementos.append(
+        Paragraph(
+            f"<b>Data da análise:</b> {texto_pdf(data_analise)}",
+            texto,
+        )
+    )
+
+    elementos.append(Spacer(1, 12))
+
+    # Aviso sobre a avaliação
+    aviso = Table(
+        [[
+            Paragraph(
+                "<b>Importante:</b> esta é uma avaliação automatizada "
+                "parcial. A ausência de problemas identificados não "
+                "comprova conformidade integral com as WCAG. "
+                "A avaliação humana continua necessária.",
+                texto,
+            )
+        ]],
+        colWidths=[16.5 * cm],
+    )
+
+    aviso.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F2F0FC")),
+        ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#D8D1F5")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+    ]))
+
+    elementos.append(aviso)
+    elementos.append(Spacer(1, 14))
+
+    # Resumo
+    elementos.append(
+        Paragraph("Resumo da avaliação", subtitulo)
+    )
+
+    nota = iaa.get("nota")
+
+    if nota is not None:
+        nota_texto = f"{nota}/100"
+        classificacao = iaa.get("classificacao", "Não informada")
+    else:
+        nota_texto = "Indisponível"
+        classificacao = "Não foi possível calcular o índice."
+
+    resumo_dados = [
+        [
+            Paragraph("<b>Indicador</b>", pequeno),
+            Paragraph("<b>Resultado</b>", pequeno),
+        ],
+        [
+            Paragraph("Índice de Acessibilidade Automatizada", pequeno),
+            Paragraph(texto_pdf(nota_texto), pequeno),
+        ],
+        [
+            Paragraph("Classificação", pequeno),
+            Paragraph(texto_pdf(classificacao), pequeno),
+        ],
+        [
+            Paragraph("Problemas identificados", pequeno),
+            Paragraph(str(len(resultados)), pequeno),
+        ],
+    ]
+
+    tabela_resumo = Table(
+        resumo_dados,
+        colWidths=[10 * cm, 6.5 * cm],
+    )
+
+    tabela_resumo.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#EDEAF9")),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DDE1EA")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+    ]))
+
+    elementos.append(tabela_resumo)
+    elementos.append(Spacer(1, 14))
+
+    # Resultados detalhados
+    elementos.append(
+        Paragraph("Problemas e recomendações", subtitulo)
+    )
+
+    if not resultados:
+        elementos.append(
+            Paragraph(
+                "Nenhum problema foi identificado pelas verificações "
+                "executadas. Isso não significa que a página esteja "
+                "totalmente acessível.",
+                texto,
+            )
+        )
+
+    for indice, resultado in enumerate(resultados, start=1):
+
+        tipo = resultado.get("tipo", "problema_automatico")
+
+        if tipo == "possivel_problema":
+            classificacao_resultado = "Possível problema - requer avaliação"
+        elif tipo == "erro":
+            classificacao_resultado = "Erro durante a análise"
+        else:
+            classificacao_resultado = "Falha identificada automaticamente"
+
+        bloco = [
+            Paragraph(
+                f"{indice}. {texto_pdf(resultado.get('problema', 'Resultado'))}",
+                subtitulo,
+            ),
+            Paragraph(
+                f"<b>Classificação:</b> {texto_pdf(classificacao_resultado)}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Descrição:</b> {texto_pdf(resultado.get('descricao', ''))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Critério WCAG:</b> "
+                f"{texto_pdf(resultado.get('criterio_wcag', 'Não informado'))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Nível:</b> {texto_pdf(resultado.get('nivel', 'Não informado'))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>O que o critério exige:</b> "
+                f"{texto_pdf(resultado.get('o_que_exige', ''))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Por que é importante:</b> "
+                f"{texto_pdf(resultado.get('importancia', ''))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Pessoas potencialmente afetadas:</b> "
+                f"{texto_pdf(resultado.get('publico_afetado', ''))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Impacto:</b> "
+                f"{texto_pdf(resultado.get('impacto_pessoas', ''))}",
+                texto,
+            ),
+            Paragraph(
+                f"<b>Elemento relacionado:</b> "
+                f"{texto_pdf(resultado.get('elemento', 'Não informado'))}",
+                pequeno,
+            ),
+            Paragraph(
+                f"<b>Recomendação:</b> "
+                f"{texto_pdf(resultado.get('solucao', 'Não informada'))}",
+                texto,
+            ),
+            Spacer(1, 8),
+        ]
+
+        elementos.append(KeepTogether(bloco))
+
+    # Limitações
+    elementos.append(Spacer(1, 12))
+    elementos.append(
+        Paragraph("Limitações da avaliação", subtitulo)
+    )
+
+    elementos.append(
+        Paragraph(
+            "O AcessoLab realiza verificações automatizadas sobre "
+            "características do conteúdo fornecido. Algumas condições "
+            "de acessibilidade dependem de contexto, interação, "
+            "apresentação visual, navegação por teclado e uso de "
+            "tecnologias assistivas. Portanto, os resultados devem ser "
+            "interpretados como apoio à identificação de possíveis "
+            "barreiras, e não como certificação de conformidade com "
+            "a WCAG 2.2.",
+            texto,
+        )
+    )
+
+    def rodape(canvas, doc):
+        canvas.saveState()
+        canvas.setFont(fonte, 8)
+        canvas.setFillColor(colors.HexColor("#7A8295"))
+        canvas.drawString(
+            2 * cm,
+            1.2 * cm,
+            "AcessoLab - Relatório automatizado de acessibilidade",
+        )
+        canvas.drawRightString(
+            A4[0] - 2 * cm,
+            1.2 * cm,
+            f"Página {doc.page}",
+        )
+        canvas.restoreState()
+
+    documento.build(
+        elementos,
+        onFirstPage=rodape,
+        onLaterPages=rodape,
+    )
+
+    buffer.seek(0)
+
+    resposta = HttpResponse(
+        buffer.getvalue(),
+        content_type="application/pdf",
+    )
+
+    resposta["Content-Disposition"] = (
+        'attachment; filename="relatorio_acessibilidade_acessolab.pdf"'
+    )
+
+    return resposta
+
 
 
 def home(request):
+    limite_html = 200_000  # Limite de 200 mil caracteres para o HTML colado.
 
-    # Recupera a análise quando uma categoria é selecionada.
+    # Recupera uma análise anterior quando uma categoria é selecionada.
     if request.method == 'GET' and request.GET.get('categoria'):
 
         categoria = request.GET.get('categoria', 'todos')
+        modo = request.session.get('modo_analise')
 
-        url = request.session.get('url_analisada')
+        if modo == 'html':
+            html = request.session.get('html_analisado')
 
-        if url:
+            if not html:
+                return render(request, 'index.html', {
+                    'erro': 'Não foi possível recuperar o HTML da análise.',
+                })
+
+            resultados = analisar_html(html)
+            captura = None
+            identificacao = 'Código HTML fornecido'
+
+        else:
+            url = request.session.get('url_analisada')
+
+            if not url:
+                return render(request, 'index.html', {
+                    'erro': 'Não há uma análise disponível.',
+                })
+
             resultados, captura = analisar_url(url)
+            identificacao = url
+            modo = 'url'
 
-            if categoria != 'todos':
-                resultados = [
-                    resultado
-                    for resultado in resultados
-                    if resultado.get('deficiencia') == categoria
-                ]
+        # Calcula o índice considerando todos os resultados, antes do filtro.
+        iaa = calcular_iaa(resultados, captura)
 
-            return render(request, 'resultados.html', {
-                'url': url,
-                'resultados': resultados,
-                'categoria_atual': categoria,
-                'captura': captura,
-            })
+        # Atualiza os dados disponíveis para o download do PDF.
+        salvar_relatorio_sessao(
+            request,
+            resultados,
+            iaa,
+            identificacao,
+            'HTML' if modo == 'html' else 'URL',
+        )
 
-    # Recebe uma nova URL.
+        # Aplica o filtro somente depois de calcular o índice e salvar o relatório.
+        if categoria != 'todos':
+            resultados = [
+                resultado
+                for resultado in resultados
+                if resultado.get('deficiencia') == categoria
+            ]
+
+        return render(request, 'resultados.html', {
+            'url': identificacao,
+            'resultados': resultados,
+            'categoria_atual': categoria,
+            'captura': captura,
+            'iaa': iaa,
+            'modo_analise': modo,
+        })
+
+    # Recebe uma nova análise.
     if request.method == 'POST':
 
-        url = request.POST.get('url')
+        modo = request.POST.get('modo', 'url')
 
+        # ANÁLISE POR HTML
+        if modo == 'html':
+
+            html = request.POST.get('html', '').strip()
+
+            if not html:
+                return render(request, 'index.html', {
+                    'erro': 'Cole o código HTML que deseja analisar.',
+                    'modo_atual': 'html',
+                })
+
+            if len(html) > limite_html:
+                return render(request, 'index.html', {
+                    'erro': (
+                        'O código HTML ultrapassa o limite de '
+                        '200 mil caracteres.'
+                    ),
+                    'modo_atual': 'html',
+                })
+
+            resultados = analisar_html(html)
+            captura = None
+            iaa = calcular_iaa(resultados, captura)
+
+            identificacao = 'Código HTML fornecido'
+
+            # Salva os dados para gerar o PDF.
+            salvar_relatorio_sessao(
+                request,
+                resultados,
+                iaa,
+                identificacao,
+                'HTML',
+            )
+
+            # Guarda os dados para permitir a utilização dos filtros.
+            request.session['modo_analise'] = 'html'
+            request.session['html_analisado'] = html
+            request.session.pop('url_analisada', None)
+
+            return render(request, 'resultados.html', {
+                'url': identificacao,
+                'resultados': resultados,
+                'categoria_atual': 'todos',
+                'captura': None,
+                'iaa': iaa,
+                'modo_analise': 'html',
+            })
+
+        # ANÁLISE POR URL
+        url = request.POST.get('url', '').strip()
         validator = URLValidator()
 
         try:
+            if not url:
+                raise ValidationError('Informe uma URL.')
+
             validator(url)
 
             resultados, captura = analisar_url(url)
+            iaa = calcular_iaa(resultados, captura)
 
+            # Salva os dados para gerar o PDF.
+            salvar_relatorio_sessao(
+                request,
+                resultados,
+                iaa,
+                url,
+                'URL',
+            )
+
+            # Guarda os dados para permitir a utilização dos filtros.
+            request.session['modo_analise'] = 'url'
             request.session['url_analisada'] = url
+            request.session.pop('html_analisado', None)
 
             return render(request, 'resultados.html', {
                 'url': url,
                 'resultados': resultados,
                 'categoria_atual': 'todos',
                 'captura': captura,
+                'iaa': iaa,
+                'modo_analise': 'url',
             })
 
         except ValidationError:
             return render(request, 'index.html', {
                 'erro': 'Informe uma URL válida.',
+                'modo_atual': 'url',
             })
 
     return render(request, 'index.html')
-
 
 def sobre_acessibilidade(request):
     criterios = [
@@ -495,3 +1006,8 @@ def sobre_acessibilidade(request):
         {"criterios": criterios}
     )
 
+def como_funciona(request):
+    return render(request, "como_funciona.html")
+
+def sobre_projeto(request):
+    return render(request, "sobre_projeto.html")

@@ -1,0 +1,235 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Como funciona | AcessoLab{% endblock %}
+{% block titulo_pagina %}Como funciona{% endblock %}
+
+{% block menu_como_funciona %}ativo{% endblock %}
+{% block aria_como_funciona %}aria-current="page"{% endblock %}
+
+{% block conteudo %}
+
+<section class="como-funciona-pagina">
+
+    <!-- APRESENTAÇÃO -->
+
+    <header class="funciona-introducao">
+        <span class="etiqueta-secao">CONHEÇA A PLATAFORMA</span>
+
+        <h2>Como funciona o AcessoLab?</h2>
+
+        <p>
+            O AcessoLab analisa páginas web em busca de possíveis
+            problemas de acessibilidade, utilizando verificações
+            automatizadas baseadas nas diretrizes WCAG 2.2.
+        </p>
+    </header>
+
+    <!-- ETAPAS -->
+
+    <section class="etapas-funcionamento"
+             aria-labelledby="titulo-etapas">
+
+        <div class="titulo-secao-funciona">
+            <span class="etiqueta-secao">PROCESSO DE ANÁLISE</span>
+            <h3 id="titulo-etapas">Da URL ao relatório</h3>
+            <p>
+                Veja como funciona cada etapa da avaliação.
+            </p>
+        </div>
+
+        <div class="grade-etapas">
+
+            <article class="card-etapa">
+                <div class="etapa-topo">
+                    <span class="numero-etapa">01</span>
+                    <span class="icone-etapa" aria-hidden="true">
+                        ↗
+                    </span>
+                </div>
+
+                <h4>Informe o endereço do site</h4>
+
+                <p>
+                    Insira a URL da página web que deseja analisar.
+                    O endereço será utilizado para iniciar o processo
+                    de avaliação.
+                </p>
+            </article>
+
+            <article class="card-etapa">
+                <div class="etapa-topo">
+                    <span class="numero-etapa">02</span>
+                    <span class="icone-etapa" aria-hidden="true">
+                        ◎
+                    </span>
+                </div>
+
+                <h4>Execução das verificações</h4>
+
+                <p>
+                    A plataforma realiza verificações automatizadas
+                    no conteúdo da página, procurando possíveis
+                    problemas relacionados aos critérios WCAG
+                    implementados.
+                </p>
+            </article>
+
+            <article class="card-etapa">
+                <div class="etapa-topo">
+                    <span class="numero-etapa">03</span>
+                    <span class="icone-etapa" aria-hidden="true">
+                        ▤
+                    </span>
+                </div>
+
+                <h4>Geração do relatório</h4>
+
+                <p>
+                    Os resultados são organizados em um relatório
+                    que apresenta os problemas identificados,
+                    seus critérios relacionados e possíveis
+                    impactos para as pessoas.
+                </p>
+            </article>
+
+            <article class="card-etapa">
+                <div class="etapa-topo">
+                    <span class="numero-etapa">04</span>
+                    <span class="icone-etapa" aria-hidden="true">
+                        ✓
+                    </span>
+                </div>
+
+                <h4>Interprete os resultados</h4>
+
+                <p>
+                    Consulte as explicações, visualize os elementos
+                    identificados e veja orientações que podem
+                    auxiliar na correção dos problemas.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- CONTEÚDO DO RELATÓRIO -->
+
+    <section class="funciona-relatorio"
+             aria-labelledby="titulo-relatorio">
+
+        <div class="titulo-secao-funciona">
+            <span class="etiqueta-secao">RESULTADOS</span>
+            <h3>O que você encontra no relatório?</h3>
+            <p>
+                As informações são organizadas para facilitar
+                a compreensão dos resultados da análise.
+            </p>
+        </div>
+
+        <div class="lista-recursos">
+
+            <article class="recurso-funciona">
+                <div class="recurso-icone" aria-hidden="true">01</div>
+
+                <div>
+                    <h4>Índice de Acessibilidade Automatizada</h4>
+                    <p>
+                        Apresenta uma pontuação de 0 a 100,
+                        calculada com base nas verificações
+                        automáticas consideradas pela plataforma.
+                    </p>
+                </div>
+            </article>
+
+            <article class="recurso-funciona">
+                <div class="recurso-icone" aria-hidden="true">02</div>
+
+                <div>
+                    <h4>Problemas identificados</h4>
+                    <p>
+                        Apresenta os possíveis problemas encontrados,
+                        com a indicação do critério WCAG relacionado
+                        e seu nível de conformidade.
+                    </p>
+                </div>
+            </article>
+
+            <article class="recurso-funciona">
+                <div class="recurso-icone" aria-hidden="true">03</div>
+
+                <div>
+                    <h4>Explicações e impactos</h4>
+                    <p>
+                        Apresenta o que o critério exige, sua
+                        importância, quem pode ser afetado e
+                        quais impactos podem ocorrer.
+                    </p>
+                </div>
+            </article>
+
+            <article class="recurso-funciona">
+                <div class="recurso-icone" aria-hidden="true">04</div>
+
+                <div>
+                    <h4>Mapa visual e orientações</h4>
+                    <p>
+                        Permite visualizar a localização aproximada
+                        de elementos identificados e consultar
+                        sugestões para corrigir os problemas.
+                    </p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- LIMITAÇÕES -->
+
+    <section class="aviso-limitacoes"
+             aria-labelledby="titulo-limitacoes">
+
+        <div class="aviso-icone" aria-hidden="true">ⓘ</div>
+
+        <div>
+            <h3 id="titulo-limitacoes">
+                A análise automatizada tem limitações
+            </h3>
+
+            <p>
+                Nem todos os critérios de acessibilidade podem ser
+                avaliados automaticamente. Aspectos como a clareza
+                do conteúdo, a adequação das alternativas textuais
+                e a experiência de navegação precisam de avaliação
+                humana.
+            </p>
+
+            <p>
+                Portanto, a ausência de problemas identificados
+                não significa que uma página esteja totalmente
+                em conformidade com as WCAG 2.2.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- CHAMADA PARA AÇÃO -->
+
+    <section class="chamada-analise">
+        <div>
+            <h3>Pronto para analisar uma página?</h3>
+            <p>
+                Acesse a plataforma e inicie uma nova análise
+                de acessibilidade.
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="botao-ir-analise">
+            Fazer uma análise
+            <span aria-hidden="true">→</span>
+        </a>
+    </section>
+
+</section>
+
+{% endblock %}
