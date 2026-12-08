@@ -350,8 +350,8 @@ def capturar_pagina(url, resultados):
                 "altura": dimensoes["altura"],
             }
 
-    except Exception:
-        # A falha da captura não interrompe as verificações HTML.
+    except Exception as erro:
+        print(f"ERRO AO CAPTURAR PÁGINA: {type(erro).__name__}: {erro}")
         return None
 
     finally:
