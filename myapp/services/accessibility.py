@@ -250,18 +250,7 @@ def capturar_pagina(url, resultados):
 
     try:
         with sync_playwright() as playwright:
-            import os
-
-            print("VERCEL:", os.environ.get("VERCEL"))
-            print("PLAYWRIGHT_BROWSERS_PATH:", os.environ.get("PLAYWRIGHT_BROWSERS_PATH"))
-            print("INICIANDO CHROMIUM...")
-
-            navegador = playwright.chromium.launch(
-                headless=True,
-                timeout=30000,
-            )
-
-            print("CHROMIUM INICIADO!")
+            navegador = playwright.chromium.launch(headless=True)
 
             pagina = navegador.new_page(
                 viewport={"width": 1366, "height": 768},
