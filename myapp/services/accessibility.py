@@ -1,5 +1,6 @@
 import base64
 import requests
+import traceback
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
@@ -362,7 +363,10 @@ def capturar_pagina(url, resultados):
             }
 
     except Exception as erro:
-        print(f"ERRO AO CAPTURAR PÁGINA: {type(erro).__name__}: {erro}")
+        print("ERRO AO CAPTURAR PÁGINA")
+        print(f"Tipo: {type(erro).__name__}")
+        print(f"Mensagem: {erro}")
+        traceback.print_exc()
         return None
 
     finally:
