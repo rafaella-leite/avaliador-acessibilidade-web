@@ -1,0 +1,40 @@
+[1mdiff --git a/myapp/services/accessibility.py b/myapp/services/accessibility.py[m
+[1mindex cfb741c..be944fd 100644[m
+[1m--- a/myapp/services/accessibility.py[m
+[1m+++ b/myapp/services/accessibility.py[m
+[36m@@ -350,8 +350,8 @@[m [mdef capturar_pagina(url, resultados):[m
+                 "altura": dimensoes["altura"],[m
+             }[m
+ [m
+[31m-    except Exception:[m
+[31m-        # A falha da captura não interrompe as verificações HTML.[m
+[32m+[m[32m    except Exception as erro:[m
+[32m+[m[32m        print(f"ERRO AO CAPTURAR PÁGINA: {type(erro).__name__}: {erro}")[m
+         return None[m
+ [m
+     finally:[m
+[1mdiff --git a/requirements.txt b/requirements.txt[m
+[1mindex 65b4e32..6891a65 100644[m
+Binary files a/requirements.txt and b/requirements.txt differ
+[1mdiff --git a/vercel.json b/vercel.json[m
+[1mnew file mode 100644[m
+[1mindex 0000000..15d1a37[m
+[1m--- /dev/null[m
+[1m+++ b/vercel.json[m
+[36m@@ -0,0 +1,15 @@[m
+[32m+[m[32m{[m
+[32m+[m[32m  "version": 2,[m
+[32m+[m[32m  "builds": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "src": "config/wsgi.py",[m
+[32m+[m[32m      "use": "@vercel/python"[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ],[m
+[32m+[m[32m  "routes": [[m
+[32m+[m[32m    {[m
+[32m+[m[32m      "src": "/(.*)",[m
+[32m+[m[32m      "dest": "config/wsgi.py"[m
+[32m+[m[32m    }[m
+[32m+[m[32m  ][m
+[32m+[m[32m}[m
+\ No newline at end of file[m
