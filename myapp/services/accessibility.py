@@ -247,6 +247,7 @@ def analisar_html(html):
 
 
 def capturar_pagina(url, resultados):
+    print("DEBUG: ENTROU EM capturar_pagina()", flush=True)
     navegador = None
 
     try:
@@ -363,10 +364,7 @@ def capturar_pagina(url, resultados):
             }
 
     except Exception as erro:
-        print("ERRO AO CAPTURAR PÁGINA")
-        print(f"Tipo: {type(erro).__name__}")
-        print(f"Mensagem: {erro}")
-        traceback.print_exc()
+        print(f"ERRO AO CAPTURAR PÁGINA: {type(erro).__name__}: {erro}")
         return None
 
     finally:
