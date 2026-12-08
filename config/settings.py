@@ -29,12 +29,14 @@ hosts = os.environ.get("ALLOWED_HOSTS", "")
 
 ALLOWED_HOSTS = [
     "avaliador-acessibilidade-web-steel.vercel.app",
+    "avaliador-acessibilidade-ol7p7lfeu-forella-design.vercel.app",
     "localhost",
     "127.0.0.1",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://avaliador-acessibilidade-web-steel.vercel.app",
+    "https://avaliador-acessibilidade-ol7p7lfeu-forella-design.vercel.app",
 ]
 
 if hosts:
