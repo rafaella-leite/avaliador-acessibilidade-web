@@ -1,6 +1,6 @@
 import base64
 import requests
-import traceback
+
 
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
@@ -247,10 +247,8 @@ def analisar_html(html):
 
 
 def capturar_pagina(url, resultados):
-    print("DEBUG: ENTROU EM capturar_pagina()", flush=True)
     navegador = None
 
-    print(f"DEBUG: URL RECEBIDA: {url}", flush=True)
     try:
         with sync_playwright() as playwright:
             import os
