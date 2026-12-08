@@ -86,8 +86,46 @@
 
 <div class="resumo-contagem">
     <strong>{{ resultados|length }}</strong>
-    <span>problemas identificados nesta análise</span>
+    <span>resultados identificados nesta análise</span>
 </div>
+
+<section class="painel-gravidade" aria-labelledby="titulo-gravidade">
+    <h3 id="titulo-gravidade">Classificação por gravidade</h3>
+
+    <p>
+        Os níveis indicam a prioridade inicial de atenção atribuída
+        pelo AcessoLab. Possíveis problemas aguardam validação humana.
+    </p>
+
+    <div class="grade-gravidade">
+
+        <div class="card-gravidade critica">
+            <strong id="contagem-critica">0</strong>
+            <span>Crítica</span>
+        </div>
+
+        <div class="card-gravidade alta">
+            <strong id="contagem-alta">0</strong>
+            <span>Alta</span>
+        </div>
+
+        <div class="card-gravidade media">
+            <strong id="contagem-media">0</strong>
+            <span>Média</span>
+        </div>
+
+        <div class="card-gravidade baixa">
+            <strong id="contagem-baixa">0</strong>
+            <span>Baixa</span>
+        </div>
+
+        <div class="card-gravidade validar">
+            <strong id="contagem-validar">0</strong>
+            <span>A validar</span>
+        </div>
+
+    </div>
+</section>
 
 <nav class="abas-relatorio" aria-label="Visualizações do relatório">
     <button type="button"
@@ -111,7 +149,39 @@
 <section id="aba-problemas" class="painel-aba ativa">
 
     <div class="filtros-relatorio">
-        <span>Problemas identificados pelas verificações automáticas</span>
+        <span>Filtrar resultados por gravidade:</span>
+
+        <div class="botoes-filtro-gravidade">
+            <button type="button" class="filtro-gravidade ativo"
+                    data-filtro="todos" aria-pressed="true">
+                Todos
+            </button>
+
+            <button type="button" class="filtro-gravidade"
+                    data-filtro="critica" aria-pressed="false">
+                Crítica
+            </button>
+
+            <button type="button" class="filtro-gravidade"
+                    data-filtro="alta" aria-pressed="false">
+                Alta
+            </button>
+
+            <button type="button" class="filtro-gravidade"
+                    data-filtro="media" aria-pressed="false">
+                Média
+            </button>
+
+            <button type="button" class="filtro-gravidade"
+                    data-filtro="baixa" aria-pressed="false">
+                Baixa
+            </button>
+
+            <button type="button" class="filtro-gravidade"
+                    data-filtro="validar" aria-pressed="false">
+                A validar
+            </button>
+        </div>
     </div>
 
     <div class="area-detalhes">
@@ -121,15 +191,24 @@
             {% for resultado in resultados %}
 
             <button type="button"
-                    class="item-problema {% if forloop.first %}selecionado{% endif %}"
-                    data-problema="{{ forloop.counter0 }}"
-                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+                class="item-problema {% if forloop.first %}selecionado{% endif %}"
+                data-problema="{{ forloop.counter0 }}"
+                data-gravidade="{{ resultado.gravidade|default:'validar' }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
 
                 <span class="numero-problema">
                     {{ forloop.counter|stringformat:"02d" }}
                 </span>
 
-                <span class="etiqueta-problema">Falha detectada</span>
+                <span
+                    class="etiqueta-gravidade {{ resultado.gravidade|default:'validar' }}"
+                    data-gravidade="{{ resultado.gravidade|default:'validar' }}">
+                    {% if resultado.classificacao_pendente %}
+                        A validar
+                    {% else %}
+                        {{ resultado.gravidade|capfirst }}
+                    {% endif %}
+                </span>
 
                 <strong>{{ resultado.problema }}</strong>
 
@@ -157,8 +236,12 @@
                     {% if not forloop.first %}hidden{% endif %}>
 
                 <div class="detalhe-topo">
-                    <span class="etiqueta-problema">
-                        Falha detectada
+                    <span class="etiqueta-gravidade {{ resultado.gravidade|default:'validar' }}">
+                        {% if resultado.classificacao_pendente %}
+                            A validar por avaliação humana
+                        {% else %}
+                            Gravidade: {{ resultado.gravidade|capfirst }}
+                        {% endif %}
                     </span>
 
                     <span class="codigo-criterio">
@@ -333,6 +416,76 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
+        // Classificação por gravidade e contadores.
+    const itensProblema = document.querySelectorAll(".item-problema");
+    const filtrosGravidade = document.querySelectorAll(".filtro-gravidade");
+
+    const contadores = {
+        critica: document.getElementById("contagem-critica"),
+        alta: document.getElementById("contagem-alta"),
+        media: document.getElementById("contagem-media"),
+        baixa: document.getElementById("contagem-baixa"),
+        validar: document.getElementById("contagem-validar")
+    };
+
+    const totais = {
+        critica: 0,
+        alta: 0,
+        media: 0,
+        baixa: 0,
+        validar: 0
+    };
+
+    itensProblema.forEach(function (item) {
+        const gravidade = item.dataset.gravidade;
+
+        if (Object.prototype.hasOwnProperty.call(totais, gravidade)) {
+            totais[gravidade]++;
+        }
+    });
+
+    Object.keys(contadores).forEach(function (gravidade) {
+        contadores[gravidade].textContent = totais[gravidade];
+    });
+
+    filtrosGravidade.forEach(function (filtro) {
+        filtro.addEventListener("click", function () {
+            const selecionado = filtro.dataset.filtro;
+
+            filtrosGravidade.forEach(function (botao) {
+                const ativo = botao === filtro;
+                botao.classList.toggle("ativo", ativo);
+                botao.setAttribute("aria-pressed", String(ativo));
+            });
+
+            itensProblema.forEach(function (item) {
+                const corresponde =
+                    selecionado === "todos" ||
+                    item.dataset.gravidade === selecionado;
+
+                item.hidden = !corresponde;
+            });
+
+            // Se o problema selecionado for ocultado, seleciona
+            // o primeiro resultado que continua visível.
+            const selecionadoAtual = document.querySelector(
+                ".item-problema.selecionado"
+            );
+
+            if (selecionadoAtual && selecionadoAtual.hidden) {
+                const primeiroVisivel = Array.from(itensProblema)
+                    .find(item => !item.hidden);
+
+                if (primeiroVisivel) {
+                    primeiroVisivel.click();
+                } else {
+                    document.querySelectorAll(".conteudo-detalhe")
+                        .forEach(detalhe => detalhe.hidden = true);
+                }
+            }
+        });
+    });
 
     const abas = document.querySelectorAll(".aba-relatorio");
     const painelProblemas = document.getElementById("aba-problemas");

@@ -4,7 +4,14 @@ import requests
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-
+GRAVIDADE_POR_CRITERIO = {
+    "1.1.1": "alta",
+    "2.4.2": "media",
+    "3.1.1": "media",
+    "3.3.2": "alta",
+    "2.4.4": "alta",
+    "2.5.8": "media",
+}
 
 def criar_resultado(
     criterio,
@@ -20,12 +27,23 @@ def criar_resultado(
 ):
     explicacao = EXPLICACOES_WCAG.get(str(criterio), {})
 
+    # Possíveis problemas precisam de validação humana.
+    classificacao_pendente = tipo == "possivel_problema"
+
+    gravidade = (
+        None
+        if classificacao_pendente
+        else GRAVIDADE_POR_CRITERIO.get(str(criterio), "baixa")
+    )
+
     resultado = {
         "tipo": tipo,
         "problema": problema,
         "descricao": descricao,
         "criterio_wcag": criterio,
         "nivel": nivel,
+        "gravidade": gravidade,
+        "classificacao_pendente": classificacao_pendente,
         "afetados": explicacao.get("afetados", ""),
         "deficiencia": "diversas",
         "elemento": elemento,
@@ -33,7 +51,6 @@ def criar_resultado(
         "seletor": seletor,
         "visualizavel": visualizavel,
         "coordenadas": None,
-
         "o_que_exige": explicacao.get("exige", ""),
         "importancia": explicacao.get("importancia", ""),
         "impacto_pessoas": explicacao.get("impacto", ""),
