@@ -250,6 +250,7 @@ def capturar_pagina(url, resultados):
     print("DEBUG: ENTROU EM capturar_pagina()", flush=True)
     navegador = None
 
+    print(f"DEBUG: URL RECEBIDA: {url}", flush=True)
     try:
         with sync_playwright() as playwright:
             import os
